@@ -1003,12 +1003,25 @@ namespace BEPUutilities
                     // If segments not parallel, compute closest point on L1 to L2, and
                     // clamp to segment S1. Else pick some s (here .5f)
                     if (denom != F64.C0)
-                        s = (b * f - c * e) / denom;
+                        s = MathHelper.Clamp((b * f - c * e) / denom, F64.C0, F64.C1);
                     else //Parallel, just use .5f
                         s = F64.C0p5;
 
 
                     t = (b * s + f) / e;
+
+                    if (t < F64.C0)
+                    {
+                        //Closest point is before the segment.
+                        t = F64.C0;
+                        s = MathHelper.Clamp(-c / a, F64.C0, F64.C1);
+                    }
+                    else if (t > F64.C1)
+                    {
+                        //Closest point is after the segment.
+                        t = F64.C1;
+                        s = MathHelper.Clamp((b - c) / a, F64.C0, F64.C1);
+                    }
                 }
             }
 

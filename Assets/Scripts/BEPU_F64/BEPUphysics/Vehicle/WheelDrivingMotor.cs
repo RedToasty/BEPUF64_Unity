@@ -206,14 +206,14 @@ namespace BEPUphysics.Vehicle
             accumulatedImpulse += lambda;
             //Don't brake, and take into account the motor's maximum force.
             if (targetSpeed > F64.C0)
-                accumulatedImpulse = MathHelper.Clamp(accumulatedImpulse, F64.C0, maxMotorForceDt); //MathHelper.Min(MathHelper.Max(accumulatedImpulse, 0), myMaxMotorForceDt);
+                accumulatedImpulse = MathHelper.Clamp(accumulatedImpulse, F64.C0, maxMotorForceDt);
             else if (targetSpeed < F64.C0)
-                accumulatedImpulse = MathHelper.Clamp(accumulatedImpulse, maxMotorForceDt, F64.C0); //MathHelper.Max(MathHelper.Min(accumulatedImpulse, 0), myMaxMotorForceDt);
+                accumulatedImpulse = MathHelper.Clamp(accumulatedImpulse, -maxMotorForceDt, F64.C0);
             else
                 accumulatedImpulse = F64.C0;
             //Friction
             Fix64 maxForce = currentFrictionCoefficient * wheel.suspension.accumulatedImpulse;
-            accumulatedImpulse = MathHelper.Clamp(accumulatedImpulse, maxForce, -maxForce);
+            accumulatedImpulse = MathHelper.Clamp(accumulatedImpulse, -maxForce, maxForce);
             lambda = accumulatedImpulse - previousAccumulatedImpulse;
 
 

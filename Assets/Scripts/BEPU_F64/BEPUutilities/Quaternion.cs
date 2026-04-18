@@ -251,7 +251,16 @@ namespace BEPUutilities
         /// <param name="toReturn">Normalized quaternion.</param>
         public static void Normalize(ref Quaternion quaternion, out Quaternion toReturn)
         {
-            Fix64 inverse = F64.C1 / Fix64.Sqrt(quaternion.X * quaternion.X + quaternion.Y * quaternion.Y + quaternion.Z * quaternion.Z + quaternion.W * quaternion.W);
+            Fix64 lengthSquared = quaternion.X * quaternion.X + quaternion.Y * quaternion.Y + quaternion.Z * quaternion.Z + quaternion.W * quaternion.W;
+            if (lengthSquared <= F64.C0)
+            {
+                toReturn.X = F64.C0;
+                toReturn.Y = F64.C0;
+                toReturn.Z = F64.C0;
+                toReturn.W = F64.C1; // Return identity quaternion for zero input.
+                return;
+            }
+            Fix64 inverse = F64.C1 / Fix64.Sqrt(lengthSquared);
             toReturn.X = quaternion.X * inverse;
             toReturn.Y = quaternion.Y * inverse;
             toReturn.Z = quaternion.Z * inverse;
@@ -263,7 +272,16 @@ namespace BEPUutilities
         /// </summary>
         public void Normalize()
         {
-            Fix64 inverse = F64.C1 / Fix64.Sqrt(X * X + Y * Y + Z * Z + W * W);
+            Fix64 lengthSquared = X * X + Y * Y + Z * Z + W * W;
+            if (lengthSquared <= F64.C0)
+            {
+                X = F64.C0;
+                Y = F64.C0;
+                Z = F64.C0;
+                W = F64.C1; // Return to identity quaternion.
+                return;
+            }
+            Fix64 inverse = F64.C1 / Fix64.Sqrt(lengthSquared);
             X *= inverse;
             Y *= inverse;
             Z *= inverse;
@@ -298,15 +316,17 @@ namespace BEPUutilities
         /// <param name="result">Interpolated intermediate quaternion.</param>
         public static void Slerp(ref Quaternion start, ref Quaternion end, Fix64 interpolationAmount, out Quaternion result)
         {
-			Fix64 cosHalfTheta = start.W * end.W + start.X * end.X + start.Y * end.Y + start.Z * end.Z;
+			// Copy to avoid mutating the caller's struct (Quaternion is a value type).
+            Quaternion localEnd = end;
+			Fix64 cosHalfTheta = start.W * localEnd.W + start.X * localEnd.X + start.Y * localEnd.Y + start.Z * localEnd.Z;
             if (cosHalfTheta < F64.C0)
             {
-                //Negating a quaternion results in the same orientation, 
+                //Negating a quaternion results in the same orientation,
                 //but we need cosHalfTheta to be positive to get the shortest path.
-                end.X = -end.X;
-                end.Y = -end.Y;
-                end.Z = -end.Z;
-                end.W = -end.W;
+                localEnd.X = -localEnd.X;
+                localEnd.Y = -localEnd.Y;
+                localEnd.Z = -localEnd.Z;
+                localEnd.W = -localEnd.W;
                 cosHalfTheta = -cosHalfTheta;
             }
             // If the orientations are similar enough, then just pick one of the inputs.
@@ -322,14 +342,24 @@ namespace BEPUutilities
             Fix64 halfTheta = Fix64.Acos(cosHalfTheta);
 			Fix64 sinHalfTheta = Fix64.Sqrt(F64.C1 - cosHalfTheta * cosHalfTheta);
 
+            // Guard against division by zero when quaternions are nearly identical but slipped past the threshold.
+            if (sinHalfTheta < F64.FromRaw(Fix64.RawValues.One / 1000000))
+            {
+                result.W = start.W;
+                result.X = start.X;
+                result.Y = start.Y;
+                result.Z = start.Z;
+                return;
+            }
+
 			Fix64 aFraction = Fix64.Sin((F64.C1 - interpolationAmount) * halfTheta) / sinHalfTheta;
 			Fix64 bFraction = Fix64.Sin(interpolationAmount * halfTheta) / sinHalfTheta;
 
             //Blend the two quaternions to get the result!
-            result.X = (Fix64)(start.X * aFraction + end.X * bFraction);
-            result.Y = (Fix64)(start.Y * aFraction + end.Y * bFraction);
-            result.Z = (Fix64)(start.Z * aFraction + end.Z * bFraction);
-            result.W = (Fix64)(start.W * aFraction + end.W * bFraction);
+            result.X = start.X * aFraction + localEnd.X * bFraction;
+            result.Y = start.Y * aFraction + localEnd.Y * bFraction;
+            result.Z = start.Z * aFraction + localEnd.Z * bFraction;
+            result.W = start.W * aFraction + localEnd.W * bFraction;
 
 
 

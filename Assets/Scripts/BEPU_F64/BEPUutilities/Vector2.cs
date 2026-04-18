@@ -185,7 +185,14 @@ namespace BEPUutilities
         /// <param name="result">Normalized vector.</param>
         public static void Normalize(ref Vector2 v, out Vector2 result)
         {
-            Fix64 inverse = F64.C1 / Fix64.Sqrt(v.X * v.X + v.Y * v.Y);
+            Fix64 lengthSquared = v.X * v.X + v.Y * v.Y;
+            if (lengthSquared <= F64.C0)
+            {
+                result.X = F64.C0;
+                result.Y = F64.C0;
+                return; // Zero-length vector cannot be normalized.
+            }
+            Fix64 inverse = F64.C1 / Fix64.Sqrt(lengthSquared);
             result.X = v.X * inverse;
             result.Y = v.Y * inverse;
         }
@@ -286,7 +293,10 @@ namespace BEPUutilities
         /// </summary>
         public void Normalize()
         {
-            Fix64 inverse = F64.C1 / Fix64.Sqrt(X * X + Y * Y);
+            Fix64 lengthSquared = X * X + Y * Y;
+            if (lengthSquared <= F64.C0)
+                return; // Zero-length vector cannot be normalized.
+            Fix64 inverse = F64.C1 / Fix64.Sqrt(lengthSquared);
             X *= inverse;
             Y *= inverse;
         }

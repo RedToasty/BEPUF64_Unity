@@ -82,7 +82,10 @@ namespace BEPUutilities
         /// </summary>
         public void Normalize()
         {
-            Fix64 inverse = F64.C1 / Fix64.Sqrt(X * X + Y * Y + Z * Z);
+            Fix64 lengthSquared = X * X + Y * Y + Z * Z;
+            if (lengthSquared <= F64.C0)
+                return; // Zero-length vector cannot be normalized.
+            Fix64 inverse = F64.C1 / Fix64.Sqrt(lengthSquared);
             X *= inverse;
             Y *= inverse;
             Z *= inverse;
@@ -576,7 +579,15 @@ namespace BEPUutilities
         /// <param name="result">Normalized vector.</param>
         public static void Normalize(ref Vector3 v, out Vector3 result)
         {
-            Fix64 inverse = F64.C1 / Fix64.Sqrt(v.X * v.X + v.Y * v.Y + v.Z * v.Z);
+            Fix64 lengthSquared = v.X * v.X + v.Y * v.Y + v.Z * v.Z;
+            if (lengthSquared <= F64.C0)
+            {
+                result.X = F64.C0;
+                result.Y = F64.C0;
+                result.Z = F64.C0;
+                return; // Zero-length vector cannot be normalized.
+            }
+            Fix64 inverse = F64.C1 / Fix64.Sqrt(lengthSquared);
             result.X = v.X * inverse;
             result.Y = v.Y * inverse;
             result.Z = v.Z * inverse;
@@ -702,10 +713,10 @@ namespace BEPUutilities
         /// <param name="result">Interpolated intermediate state.</param>
         public static void Lerp(ref Vector3 start, ref Vector3 end, Fix64 interpolationAmount, out Vector3 result)
         {
-            Fix64 startAmount = F64.C1 - interpolationAmount;
-            result.X = start.X * startAmount + end.X * interpolationAmount;
-            result.Y = start.Y * startAmount + end.Y * interpolationAmount;
-            result.Z = start.Z * startAmount + end.Z * interpolationAmount;
+            // FMA-style lerp: more numerically stable than (1-t)*start + t*end when t≈0 or t≈1.
+            result.X = start.X + (end.X - start.X) * interpolationAmount;
+            result.Y = start.Y + (end.Y - start.Y) * interpolationAmount;
+            result.Z = start.Z + (end.Z - start.Z) * interpolationAmount;
         }
 
         /// <summary>
