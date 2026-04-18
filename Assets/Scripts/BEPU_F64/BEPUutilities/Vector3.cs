@@ -342,7 +342,7 @@ namespace BEPUutilities
         /// <filterpriority>2</filterpriority>
         public override int GetHashCode()
         {
-            return X.GetHashCode() + Y.GetHashCode() + Z.GetHashCode();
+            unchecked { return (X.GetHashCode() * 397 ^ Y.GetHashCode()) * 397 ^ Z.GetHashCode(); }
         }
 
         
@@ -438,7 +438,7 @@ namespace BEPUutilities
                 return new Vector3()
                 {
                     X = F64.C0,
-                    Y = -1,
+                    Y = -F64.C1,
                     Z = F64.C0
 				};
             }
@@ -469,7 +469,7 @@ namespace BEPUutilities
             {
                 return new Vector3()
                 {
-                    X = -1,
+                    X = -F64.C1,
                     Y = F64.C0,
                     Z = F64.C0
 				};
@@ -487,7 +487,7 @@ namespace BEPUutilities
                 {
                     X = F64.C0,
                     Y = F64.C0,
-                    Z = -1
+                    Z = -F64.C1
                 };
             }
         }

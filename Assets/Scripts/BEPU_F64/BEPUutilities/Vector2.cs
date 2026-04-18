@@ -454,7 +454,7 @@ namespace BEPUutilities
         /// <filterpriority>2</filterpriority>
         public override int GetHashCode()
         {
-            return X.GetHashCode() + Y.GetHashCode();
+            unchecked { return X.GetHashCode() * 397 ^ Y.GetHashCode(); }
         }
 
 

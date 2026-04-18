@@ -18,7 +18,7 @@ namespace BEPUUnity
 
         private void Update()
         {
-            m_space.Update();
+            m_space.Update((Fix64)Time.deltaTime);
         }
 
         public void Add(ShapeBase shape)

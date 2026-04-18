@@ -306,8 +306,8 @@ namespace BEPUphysics.Vehicle
             //Compute the maximum force
             if (targetSpeed > F64.C0)
                 maxMotorForceDt = maximumForwardForce * dt;
-            else
-                maxMotorForceDt = -maximumBackwardForce * dt;
+            else if (targetSpeed < F64.C0)
+                maxMotorForceDt = maximumBackwardForce * dt;
 
 
 

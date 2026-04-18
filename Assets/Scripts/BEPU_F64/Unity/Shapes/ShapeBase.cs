@@ -37,8 +37,11 @@ namespace BEPUUnity
         {
             if (Application.isPlaying)
             {
-                transform.position = new Vector3((float)m_entity.position.X, (float)m_entity.position.Y, (float)m_entity.position.Z);
-                transform.rotation = new Quaternion((float)m_entity.orientation.X, (float)m_entity.orientation.Y, (float)m_entity.orientation.Z, (float)m_entity.orientation.W);
+                var interpolated = m_entity.BufferedStates.InterpolatedStates;
+                var pos = interpolated.Position;
+                var rot = interpolated.Orientation;
+                transform.position = new Vector3((float)pos.X, (float)pos.Y, (float)pos.Z);
+                transform.rotation = new Quaternion((float)rot.X, (float)rot.Y, (float)rot.Z, (float)rot.W);
             }
         }
     }

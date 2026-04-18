@@ -959,7 +959,7 @@ namespace BEPUutilities
         public static void GetClosestPointsBetweenLines(ref Vector3 p1, ref Vector3 q1, ref Vector3 p2, ref Vector3 q2,
                                                            out Fix64 s, out Fix64 t, out Vector3 c1, out Vector3 c2)
         {
-            //Segment direction vectors
+            //Line direction vectors
             Vector3 d1;
             Vector3.Subtract(ref q1, ref p1, out d1);
             Vector3 d2;
@@ -974,7 +974,7 @@ namespace BEPUutilities
 
             if (a <= Epsilon && e <= Epsilon)
             {
-                //These segments are more like points.
+                //Both are degenerate points.
                 s = t = F64.C0;
                 c1 = p1;
                 c2 = p2;
@@ -982,46 +982,30 @@ namespace BEPUutilities
             }
             if (a <= Epsilon)
             {
-                // First segment is basically a point.
+                // First line is a point; closest point on second line to p1.
                 s = F64.C0;
-                t = MathHelper.Clamp(f / e, F64.C0, F64.C1);
+                t = f / e;
             }
             else
             {
 				Fix64 c = Vector3.Dot(d1, r);
                 if (e <= Epsilon)
                 {
-                    // Second segment is basically a point.
+                    // Second line is a point; closest point on first line to p2.
                     t = F64.C0;
-                    s = MathHelper.Clamp(-c / a, F64.C0, F64.C1);
+                    s = -c / a;
                 }
                 else
                 {
 					Fix64 b = Vector3.Dot(d1, d2);
 					Fix64 denom = a * e - b * b;
 
-                    // If segments not parallel, compute closest point on L1 to L2, and
-                    // clamp to segment S1. Else pick some s (here .5f)
                     if (denom != F64.C0)
-                        s = MathHelper.Clamp((b * f - c * e) / denom, F64.C0, F64.C1);
-                    else //Parallel, just use .5f
-                        s = F64.C0p5;
-
+                        s = (b * f - c * e) / denom;
+                    else
+                        s = F64.C0; // Parallel lines; pick any point
 
                     t = (b * s + f) / e;
-
-                    if (t < F64.C0)
-                    {
-                        //Closest point is before the segment.
-                        t = F64.C0;
-                        s = MathHelper.Clamp(-c / a, F64.C0, F64.C1);
-                    }
-                    else if (t > F64.C1)
-                    {
-                        //Closest point is after the segment.
-                        t = F64.C1;
-                        s = MathHelper.Clamp((b - c) / a, F64.C0, F64.C1);
-                    }
                 }
             }
 
